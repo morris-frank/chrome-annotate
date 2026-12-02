@@ -11,7 +11,7 @@
   <a href="https://github.com/morris-frank/chrome-annotate/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/chrome-annotate/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
   </a>
-  <a href="https://morris-frank.github.io/chrome-annotate/">
+  <a href="https://maurice-frank.com/chrome-annotate/">
     <img src="https://img.shields.io/badge/install-bookmarklet-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Install the bookmarklet">
   </a>
   <img src="https://img.shields.io/badge/runs%20in-any%20browser-1AB172?style=flat-square&amp;labelColor=16211B" alt="Runs in any browser">
@@ -50,7 +50,7 @@ https://example.com/settings
 Two ways to run the same `annot.js`:
 
 - **Bookmarklet**, any browser: open the
-  [install page](https://morris-frank.github.io/chrome-annotate/) and drag **Annotate** onto the
+  [install page](https://maurice-frank.com/chrome-annotate/) and drag **Annotate** onto the
   bookmarks bar. Updating means doing that again.
 - **Raycast script command**, macOS and Chrome: add this checkout as a Raycast script directory
   (Raycast → Extensions → Script Commands → Add Directories) and turn on Chrome → View → Developer →
@@ -59,11 +59,12 @@ Two ways to run the same `annot.js`:
 
 ### For agents setting this up for someone
 
-The page is built on every push to `main`, so these URLs always carry the latest script:
+`bookmarklet.txt` is rebuilt on every push to `main`, and the install page reads it, so both always
+carry the latest script:
 
 | URL | What it is |
 |---|---|
-| `https://morris-frank.github.io/chrome-annotate/` | install page: a drag button, a copy button, and a try-it area |
+| `https://maurice-frank.com/chrome-annotate/` | install page: a drag button, a copy button, and a try-it area |
 | `https://morris-frank.github.io/chrome-annotate/bookmarklet.txt` | the bookmark URL, one `javascript:` line |
 
 A browser does not let a page or a tool create a bookmark, so the person does the last step. Either
@@ -85,6 +86,8 @@ Strict sites can block bookmarklets with a Content-Security-Policy; the Raycast 
 ## Development
 
 Needs mise; `mise install` brings node, python, shellcheck, prek and gitleaks and installs the hook.
-`annot.js` is the source. `mise run build` writes `site/` (the bookmarklet line and the install
-page) for a local look; CI deploys the same build to GitHub Pages. `mise run check` is the
+`annot.js` is the source. `mise run build` writes `site/` (the bookmark URL and a redirect to the
+install page); CI deploys the same build to GitHub Pages. The install page is part of
+[maurice-frank.com](https://github.com/morris-frank/maurice-frank.com) (`chrome-annotate/`) and
+fetches `bookmarklet.txt` from Pages. `mise run check` is the
 definition of done and what CI runs. [`AGENTS.md`](AGENTS.md) is the working agreement.
