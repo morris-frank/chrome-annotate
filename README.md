@@ -77,8 +77,8 @@ them to click it on any page; a black toolbar appears bottom-right.
 
 1. Click the **Annotate** bookmark (or run the Raycast command). A toolbar appears bottom-right.
 2. Click an element, type a note, **Enter** saves (**Shift+Enter** for a new line, **Esc** cancels).
-   Or drag a box to note a set of elements: **Wrap** takes those fully inside it, **Touch** (toggle
-   in the toolbar) those it overlaps. The note then lists one `selector` / `element` pair per element.
+   Or drag a box to note a set of elements: **Touch** (default) takes those it overlaps, **Wrap**
+   (toggle in the toolbar) those fully inside it. The note then lists one `selector` / `element` pair per element.
 3. **Alt+A**, the bookmark again or **Pick** arms the next pick.
 4. **Copy** puts all notes on the clipboard as Markdown. **Undo** removes the last note, **Clear**
    all of them, **Exit** hides the toolbar (the notes stay).

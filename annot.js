@@ -11,13 +11,13 @@
   const band = mk('div', { position: 'fixed', pointerEvents: 'none', border: '1px dashed #e5484d', background: 'rgba(229,72,77,.06)', zIndex: Z, display: 'none' });
   const box = mk('div', { position: 'fixed', pointerEvents: 'none', outline: '2px solid #e5484d', background: 'rgba(229,72,77,.08)', zIndex: Z, display: 'none' });
   const bar = mk('div', { position: 'fixed', right: '12px', bottom: '12px', zIndex: Z, font: '13px system-ui,sans-serif', background: '#111', color: '#fff', padding: '8px 10px', borderRadius: '8px', display: 'flex', gap: '8px', alignItems: 'center', boxShadow: '0 4px 16px rgba(0,0,0,.3)' },
-    '<span></span><button>Pause</button><button>Wrap</button><button>Copy</button><button>Undo</button><button>Clear</button><button>Exit</button>');
+    '<span></span><button>Pause</button><button>Touch</button><button>Copy</button><button>Undo</button><button>Clear</button><button>Exit</button>');
   const ed = mk('textarea', { position: 'fixed', zIndex: Z, width: '280px', height: '64px', font: '13px system-ui,sans-serif', padding: '6px', border: '2px solid #e5484d', borderRadius: '6px', display: 'none', background: '#fff', color: '#111' });
   ed.placeholder = 'Note — Enter to save, Shift+Enter newline, Esc cancel';
   ui.append(band, box, bar, ed); document.documentElement.append(ui);
   const [label, bPause, bMode, bCopy, bUndo, bClear, bExit] = bar.children;
   const markers = [], hl = [];
-  let target = null, drag = null, dragged = false, wrap = true, paused = false, href = location.href;
+  let target = null, drag = null, dragged = false, wrap = false, paused = false, href = location.href;
 
   const sel = el => {
     const parts = [];
