@@ -29,7 +29,7 @@
 One dependency-free script, `annot.js`, run in the page. Hover highlights an element; click it,
 type a note, and the note is kept with the element's CSS selector, a short description, the page
 title and URL (and the Vue component name on dev builds). Notes persist per site across reloads and
-SPA route changes; numbered markers follow them. **Copy** renders every note as Markdown:
+SPA route changes; numbered markers follow them. **Cut** copies every note as Markdown and clears them:
 
 ```markdown
 ## UI feedback: 2 notes on 1 pages
@@ -80,8 +80,7 @@ them to click it on any page; a black toolbar appears bottom-right.
    Or drag a box to note a set of elements: **Touch** (default) takes those it overlaps, **Wrap**
    (toggle in the toolbar) those fully inside it. The note then lists one `selector` / `element` pair per element.
 3. **Alt+A**, the bookmark again or **Pick** arms the next pick.
-4. **Copy** puts all notes on the clipboard as Markdown. **Undo** removes the last note, **Clear**
-   all of them, **Exit** hides the toolbar (the notes stay).
+4. **Cut** puts all notes on the clipboard as Markdown and clears them; **Tasks** does the same with one line per note, ready to paste into cappy's capture bar (one task each). **Undo** removes the last note, **Exit** hides the toolbar (the notes stay).
 
 Strict sites can block bookmarklets with a Content-Security-Policy; the Raycast route works there.
 

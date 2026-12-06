@@ -1,6 +1,6 @@
 // Page-annotation bookmarklet: click elements, add a note, copy everything as Markdown.
 // Point-and-click or drag a box (Wrap: fully inside; Touch: overlapping): the bookmark (or Alt+A) arms one pick; after the note is saved or cancelled it pauses again.
-// Notes persist per site across navigation and reloads. Clear wipes notes; Exit hides the tool.
+// Notes persist per site across navigation and reloads. Cut and Tasks copy the notes then clear them; Exit hides the tool.
 (() => {
   if (window.__annot) return window.__annot();
   const KEY = '__annot_notes', Z = 2147483647;
@@ -11,11 +11,11 @@
   const band = mk('div', { position: 'fixed', pointerEvents: 'none', border: '1px dashed #e5484d', background: 'rgba(229,72,77,.06)', zIndex: Z, display: 'none' });
   const box = mk('div', { position: 'fixed', pointerEvents: 'none', outline: '2px solid #e5484d', background: 'rgba(229,72,77,.08)', zIndex: Z, display: 'none' });
   const bar = mk('div', { position: 'fixed', right: '12px', bottom: '12px', zIndex: Z, font: '13px system-ui,sans-serif', background: '#111', color: '#fff', padding: '8px 10px', borderRadius: '8px', display: 'flex', gap: '8px', alignItems: 'center', boxShadow: '0 4px 16px rgba(0,0,0,.3)' },
-    '<span></span><button>Pause</button><button>Touch</button><button>Copy</button><button>Undo</button><button>Clear</button><button>Exit</button>');
+    '<span></span><button>Pause</button><button>Touch</button><button>Cut</button><button>Tasks</button><button>Undo</button><button>Exit</button>');
   const ed = mk('textarea', { position: 'fixed', zIndex: Z, width: '280px', height: '64px', font: '13px system-ui,sans-serif', padding: '6px', border: '2px solid #e5484d', borderRadius: '6px', display: 'none', background: '#fff', color: '#111' });
   ed.placeholder = 'Note — Enter to save, Shift+Enter newline, Esc cancel';
   ui.append(band, box, bar, ed); document.documentElement.append(ui);
-  const [label, bPause, bMode, bCopy, bUndo, bClear, bExit] = bar.children;
+  const [label, bPause, bMode, bCopy, bTasks, bUndo, bExit] = bar.children;
   const markers = [], hl = [];
   let target = null, drag = null, dragged = false, wrap = false, paused = false, href = location.href;
 
@@ -56,6 +56,9 @@
     });
     return out.join('\n');
   };
+  // One self-contained line per note: cappy's capture bar saves each line as its own task.
+  const tasks = () => notes.map(n => `${n.note.replace(/\s+/g, ' ')} (on "${n.title}" ${n.url}: ` +
+    (n.els || [n]).map(x => `\`${x.sel}\` ${x.desc}${x.vue ? ` in ${x.vue}` : ''}`).join('; ') + ')').join('\n');
   const update = msg => {
     label.textContent = msg || `${paused ? 'Alt+A to pick' : 'Click or drag'} · ${notes.length} note${notes.length === 1 ? '' : 's'} · ${pages()} page${pages() === 1 ? '' : 's'}`;
     bPause.textContent = paused ? 'Pick' : 'Cancel';
@@ -147,14 +150,15 @@
   const tick = setInterval(() => { if (location.href !== href) { href = location.href; close(); setTimeout(drawMarkers, 400); } }, 500);
   bPause.onclick = () => setPaused(!paused);
   bMode.onclick = () => { wrap = !wrap; bMode.textContent = wrap ? 'Wrap' : 'Touch'; };
-  bCopy.onclick = async () => {
-    const md = render();
+  bCopy.onclick = () => copy(render());
+  bTasks.onclick = () => copy(tasks());
+  const copy = async md => {
     try { await navigator.clipboard.writeText(md); }
     catch { const t = document.createElement('textarea'); t.value = md; ui.append(t); t.select(); document.execCommand('copy'); t.remove(); }
-    update(`Copied ${notes.length} note${notes.length === 1 ? '' : 's'}`); setTimeout(() => update(), 1500);
+    const n = notes.length; notes = []; save(); drawMarkers();
+    update(`Cut ${n} note${n === 1 ? '' : 's'}`); setTimeout(() => update(), 1500);
   };
   bUndo.onclick = () => { notes.pop(); save(); drawMarkers(); update(); };
-  bClear.onclick = () => { notes = []; save(); drawMarkers(); update('Cleared'); setTimeout(() => update(), 1500); };
   const exit = () => {
     removeEventListener('mousedown', onDown, true); removeEventListener('mouseup', onUp, true);
     removeEventListener('mousemove', onMove, true); removeEventListener('click', onClick, true); removeEventListener('keydown', onKey, true);
