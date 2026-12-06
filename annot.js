@@ -1,6 +1,7 @@
 // Page-annotation bookmarklet: click elements, add a note, copy everything as Markdown.
-// Point-and-click or drag a box (Wrap: fully inside; Touch: overlapping): the bookmark (or Alt+A) arms one pick; after the note is saved or cancelled it pauses again.
-// Notes persist per site across navigation and reloads. Cut and Tasks copy the notes then clear them; Exit hides the tool.
+// Point-and-click or drag a box (Wrap: fully inside; Touch: overlapping). Visible means active: the bookmark
+// toggles the tool, ✕ or Esc closes it. Notes persist per site across navigation and reloads; Cut and Tasks
+// copy the notes then clear them.
 (() => {
   if (window.__annot) return window.__annot();
   const KEY = '__annot_notes', Z = 2147483647;
@@ -10,14 +11,33 @@
   const ui = mk('div', { all: 'initial' });
   const band = mk('div', { position: 'fixed', pointerEvents: 'none', border: '1px dashed #e5484d', background: 'rgba(229,72,77,.06)', zIndex: Z, display: 'none' });
   const box = mk('div', { position: 'fixed', pointerEvents: 'none', outline: '2px solid #e5484d', background: 'rgba(229,72,77,.08)', zIndex: Z, display: 'none' });
-  const bar = mk('div', { position: 'fixed', right: '12px', bottom: '12px', zIndex: Z, font: '13px system-ui,sans-serif', background: '#111', color: '#fff', padding: '8px 10px', borderRadius: '8px', display: 'flex', gap: '8px', alignItems: 'center', boxShadow: '0 4px 16px rgba(0,0,0,.3)' },
-    '<span></span><button>Pause</button><button>Touch</button><button>Cut</button><button>Tasks</button><button>Undo</button><button>Exit</button>');
+  // The toolbar lives in a shadow root so page CSS can't restyle its buttons.
+  const bar = mk('div', { position: 'fixed', right: '12px', bottom: '12px', zIndex: Z });
+  const icon = d => `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  bar.attachShadow({ mode: 'open' }).innerHTML = `<style>
+    .bar { font: 13px system-ui,sans-serif; background: #111; color: #eee; padding: 6px 8px; border-radius: 10px; display: flex; gap: 4px; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+    .label { padding: 0 6px; color: #aaa; white-space: nowrap; }
+    button { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 6px; color: #eee; cursor: pointer; white-space: nowrap; }
+    button:hover { background: #2a2a2a; }
+    button:focus-visible { outline: 2px solid #e5484d; outline-offset: 1px; }
+    button.on { background: #e5484d; color: #fff; }
+    button.icon { padding: 0 7px; }
+    .seg { padding: 2px; background: #222; gap: 2px; }
+    .seg:hover { background: #222; }
+    .seg span { padding: 3px 8px; border-radius: 4px; color: #999; }
+    .seg span.on { background: #eee; color: #111; }
+  </style><div class="bar"><span class="label"></span>
+    <button class="seg" title="Box select: Touch = overlapping, Wrap = fully inside"><span class="on">Touch</span><span>Wrap</span></button>
+    <button title="Copy notes as Markdown and clear them">${icon('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>')}<span>Cut</span></button>
+    <button title="Copy one task line per note and clear them">${icon('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>')}<span>Tasks</span></button>
+    <button title="Remove the last note">${icon('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>')}<span>Undo</span></button>
+    <button class="icon" title="Close (Esc; notes stay)" aria-label="Close">${icon('<path d="M18 6 6 18M6 6l12 12"/>')}</button></div>`;
   const ed = mk('textarea', { position: 'fixed', zIndex: Z, width: '280px', height: '64px', font: '13px system-ui,sans-serif', padding: '6px', border: '2px solid #e5484d', borderRadius: '6px', display: 'none', background: '#fff', color: '#111' });
   ed.placeholder = 'Note — Enter to save, Shift+Enter newline, Esc cancel';
   ui.append(band, box, bar, ed); document.documentElement.append(ui);
-  const [label, bPause, bMode, bCopy, bTasks, bUndo, bExit] = bar.children;
+  const [label, bMode, bCopy, bTasks, bUndo, bExit] = bar.shadowRoot.querySelector('.bar').children;
   const markers = [], hl = [];
-  let target = null, drag = null, dragged = false, wrap = false, paused = false, href = location.href;
+  let target = null, drag = null, dragged = false, wrap = false, href = location.href;
 
   const sel = el => {
     const parts = [];
@@ -60,8 +80,7 @@
   const tasks = () => notes.map(n => `${n.note.replace(/\s+/g, ' ')} (on "${n.title}" ${n.url}: ` +
     (n.els || [n]).map(x => `\`${x.sel}\` ${x.desc}${x.vue ? ` in ${x.vue}` : ''}`).join('; ') + ')').join('\n');
   const update = msg => {
-    label.textContent = msg || `${paused ? 'Alt+A to pick' : 'Click or drag'} · ${notes.length} note${notes.length === 1 ? '' : 's'} · ${pages()} page${pages() === 1 ? '' : 's'}`;
-    bPause.textContent = paused ? 'Pick' : 'Cancel';
+    label.textContent = msg || `Click or drag · ${notes.length} note${notes.length === 1 ? '' : 's'} · ${pages()} page${pages() === 1 ? '' : 's'}`;
   };
   // Markers are re-placed from stored selectors, so they follow route changes and reloads.
   const drawMarkers = () => {
@@ -98,11 +117,10 @@
     ed.value = ''; ed.focus();
   };
   const close = () => { ed.style.display = 'none'; target = null; highlight([]); };
-  const setPaused = p => { paused = p; box.style.display = 'none'; close(); update(); };
 
   const onDown = e => {
     dragged = false;
-    if (paused || mine(e) || target || e.button) return;
+    if (mine(e) || target || e.button) return;
     e.preventDefault(); drag = { x: e.clientX, y: e.clientY, moved: false };
   };
   const moved = e => drag && (drag.moved ||= Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4);
@@ -112,7 +130,7 @@
       const r = rectOf(e); place(band, { left: r.left, top: r.top, width: r.right - r.left, height: r.bottom - r.top }); band.style.display = 'block';
       return highlight(hits(r));
     }
-    if (paused || mine(e) || target) return; place(box, e.target.getBoundingClientRect()); box.style.display = 'block';
+    if (mine(e) || target) return; place(box, e.target.getBoundingClientRect()); box.style.display = 'block';
   };
   const onUp = e => {
     if (!drag) return;
@@ -125,31 +143,29 @@
     drag = null;
   };
   const onClick = e => {
-    if (paused || mine(e)) return;
+    if (mine(e)) return;
     e.preventDefault(); e.stopPropagation();
     if (target || dragged) return;
     open([e.target], e.target.getBoundingClientRect());
   };
   ed.addEventListener('keydown', e => {
     e.stopPropagation();
-    if (e.key === 'Escape') return setPaused(true);
+    if (e.key === 'Escape') return close();
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       if (ed.value.trim()) {
         notes.push({ note: ed.value.trim(), url: location.href, title: document.title, els: target.map(el => ({ sel: sel(el), desc: desc(el), vue: vue(el) })) });
-        save(); drawMarkers();
+        save(); drawMarkers(); update();
       }
-      setPaused(true);
+      close();
     }
   });
   const onKey = e => {
-    if (e.altKey && e.code === 'KeyA') { e.preventDefault(); return setPaused(!paused); }
-    if (e.key === 'Escape' && !target && !paused) setPaused(true);
+    if (e.key === 'Escape' && !target) exit();
   };
   // SPA route changes don't reload the page; watch the URL and redraw markers for the new route.
   const tick = setInterval(() => { if (location.href !== href) { href = location.href; close(); setTimeout(drawMarkers, 400); } }, 500);
-  bPause.onclick = () => setPaused(!paused);
-  bMode.onclick = () => { wrap = !wrap; bMode.textContent = wrap ? 'Wrap' : 'Touch'; };
+  bMode.onclick = () => { wrap = !wrap; bMode.children[0].classList.toggle('on', !wrap); bMode.children[1].classList.toggle('on', wrap); };
   bCopy.onclick = () => copy(render());
   bTasks.onclick = () => copy(tasks());
   const copy = async md => {
@@ -167,6 +183,6 @@
   bExit.onclick = exit;
   addEventListener('mousedown', onDown, true); addEventListener('mouseup', onUp, true);
   addEventListener('mousemove', onMove, true); addEventListener('click', onClick, true); addEventListener('keydown', onKey, true);
-  window.__annot = () => setPaused(!paused);
+  window.__annot = exit;
   drawMarkers(); update();
 })();

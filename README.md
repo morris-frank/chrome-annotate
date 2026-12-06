@@ -75,12 +75,12 @@ them to click it on any page; a black toolbar appears bottom-right.
 
 ## Usage
 
-1. Click the **Annotate** bookmark (or run the Raycast command). A toolbar appears bottom-right.
+1. Click the **Annotate** bookmark (or run the Raycast command). A toolbar appears bottom-right; while it
+   is visible, clicks annotate. The bookmark again, **✕** or **Esc** closes it (the notes stay).
 2. Click an element, type a note, **Enter** saves (**Shift+Enter** for a new line, **Esc** cancels).
    Or drag a box to note a set of elements: **Touch** (default) takes those it overlaps, **Wrap**
    (toggle in the toolbar) those fully inside it. The note then lists one `selector` / `element` pair per element.
-3. **Alt+A**, the bookmark again or **Pick** arms the next pick.
-4. **Cut** puts all notes on the clipboard as Markdown and clears them; **Tasks** does the same with one line per note, ready to paste into cappy's capture bar (one task each). **Undo** removes the last note, **Exit** hides the toolbar (the notes stay).
+3. **Cut** puts all notes on the clipboard as Markdown and clears them; **Tasks** does the same with one line per note, ready to paste into cappy's capture bar (one task each). **Undo** removes the last note.
 
 Strict sites can block bookmarklets with a Content-Security-Policy; the Raycast route works there.
 
