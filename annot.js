@@ -165,7 +165,10 @@
   };
   // SPA route changes don't reload the page; watch the URL and redraw markers for the new route.
   const tick = setInterval(() => { if (location.href !== href) { href = location.href; close(); setTimeout(drawMarkers, 400); } }, 500);
-  bMode.onclick = () => { wrap = !wrap; bMode.children[0].classList.toggle('on', !wrap); bMode.children[1].classList.toggle('on', wrap); };
+  // Wrap/Touch persists per origin (localStorage), across open/close cycles.
+  const setWrap = (w) => { wrap = w; try { localStorage.setItem('__annot_wrap', w ? '1' : '0'); } catch {} bMode.children[0].classList.toggle('on', !w); bMode.children[1].classList.toggle('on', w); };
+  try { setWrap(localStorage.getItem('__annot_wrap') === '1'); } catch { setWrap(false); }
+  bMode.onclick = () => setWrap(!wrap);
   bCopy.onclick = () => copy(render());
   bTasks.onclick = () => copy(tasks());
   const copy = async md => {
