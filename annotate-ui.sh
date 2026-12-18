@@ -4,7 +4,7 @@
 # @raycast.schemaVersion 1
 # @raycast.title Annotate UI
 # @raycast.mode silent
-# @raycast.packageName Soilytix
+# @raycast.packageName Annotate
 
 # Injects annot.js into Chrome's active tab: first run loads the tool armed, later runs toggle a pick.
 # Needs Chrome → View → Developer → Allow JavaScript from Apple Events.
